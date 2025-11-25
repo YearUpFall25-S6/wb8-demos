@@ -28,4 +28,14 @@ public class Film {
     public int getLength() {
         return length;
     }
+
+    @Override
+    public String toString() {
+        return "Film{" +
+                "filmId=" + filmId +
+                ", title='" + title + '\'' +
+                ", year=" + year +
+                ", length=" + length +
+                '}';
+    }
 }

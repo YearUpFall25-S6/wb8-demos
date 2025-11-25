@@ -1,8 +1,6 @@
 package com.pluralsight;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +18,11 @@ public class Main {
 
         try{
             List<Film> myFilms = getFilms();
+
+            for(Film f : myFilms){
+                System.out.println(f);
+            }
+
         }
         catch (ClassNotFoundException e) {
             System.out.println("There was a problem loading the driver: " + e.getMessage());
@@ -37,49 +40,35 @@ public class Main {
 
 
 
+
+
     public static List<Film> getFilms() throws SQLException, ClassNotFoundException {
 
         ArrayList<Film> films = new ArrayList<>();
 
-        Connection connection = null;
+        // load the MySQL Driver
+        Class.forName("com.mysql.cj.jdbc.Driver");
 
-        try{
-            // load the MySQL Driver
-            Class.forName("com.mysql.cj.jdbc.Driver");
+        String query = "SELECT film_id, title, release_year, length FROM film;";
 
-            // 1. open a connection to the database
-            // use the database URL to point to the correct database
+        try(Connection connection = DriverManager.getConnection(url, username, password);
+            Statement statement = connection.createStatement();
+            ResultSet result = statement.executeQuery(query);
+            )
+        {
 
-            connection = DriverManager.getConnection(
-                    url,
-                    username,
-                    password);
-
-            System.out.println("The connection is open!");
-
-            //do something with the connection
-            System.out.println("using the connection...");
-            System.out.println("...");
-
-            boolean someVar = true;
-            if(someVar){
-                throw new RuntimeException("Something bad just happened!");
+            while (result.next()) {
+                int filmId = result.getInt("film_id");
+                String title = result.getString("title");
+                int year = result.getInt("release_year");
+                int length = result.getInt("length");
+                Film f = new Film(filmId, title, year, length);
+                films.add(f);
             }
 
-
-
-        }
-        finally {
-            if(connection != null){
-                connection.close();
-            }
-
-            System.out.println("The connection is closed!");
         }
 
-
-
-        return null;
+        return films;
     }
 
 }
