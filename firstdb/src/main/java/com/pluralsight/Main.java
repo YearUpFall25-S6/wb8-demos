@@ -8,7 +8,7 @@ public class Main {
 
         String username = "root";
         String password = "yearup";
-        String database = "northwind";
+        String database = "world";
 
         String databaseurl = "jdbc:mysql://localhost:3306/" + database;
 
@@ -32,31 +32,27 @@ public class Main {
 //        String query = "SELECT Name FROM city " +
 //                "WHERE CountryCode = 'USA'";
 
-        String query = """
-                SELECT
-                
-                CompanyName, ContactName, orders.orderid
-                
-                FROM northwind.customers
-                left join orders on customers.CustomerID = orders.customerid
-                order by ContactName;
-                """;
+       String countryCode =  ConsoleHelper.promptForString("Enter the country");
+
+       // String countryCode = "ARG";
+
+        String query = " SELECT Name FROM city where countrycode = '" + countryCode + "'";
 
         // 2. Execute your query
         ResultSet results = statement.executeQuery(query);
 
         // process the results
         while (results.next()) {
-            String companyName = results.getString("CompanyName");
-            String contactName = results.getString("ContactName");
-            int orderId = results.getInt("orderid");
+            String city = results.getString("Name");
 
-            System.out.printf("%-30s %-30s %20d\n", companyName, contactName, orderId);
+            System.out.println(city);
 
            // System.out.println(companyName);
         }
 
         // 3. Close the connection
+        results.close();
+        statement.close();
         connection.close();
 
     }
